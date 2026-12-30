@@ -19,9 +19,12 @@ import (
 )
 
 const (
-	label = "com.mgremote.rustdesk"
-	// Agente de la versión anterior (instalado como root con el build de Flutter).
-	legacyPlist = "/Library/LaunchAgents/" + label + ".plist"
+	label = "com.rdctl.rustdesk"
+	// Con el nombre anterior del proyecto (mgremote): agente de usuario y, antes, un agente
+	// instalado como root con el build de Flutter.
+	oldName     = "mgremote"
+	oldLabel    = "com.mgremote.rustdesk"
+	legacyPlist = "/Library/LaunchAgents/" + oldLabel + ".plist"
 )
 
 type status struct {
@@ -47,12 +50,12 @@ type usr struct {
 }
 
 // targetUser es el usuario de la sesión gráfica: con sudo, el que lo invocó. El instalador
-// (.pkg) corre como root sin SUDO_USER y le indica el usuario con MGREMOTE_USER.
+// (.pkg) corre como root sin SUDO_USER y le indica el usuario con RDCTL_USER.
 func targetUser() usr {
 	u := usr{uid: os.Getuid(), gid: os.Getgid()}
 	u.home, _ = os.UserHomeDir()
 	if os.Geteuid() == 0 {
-		name := firstNonEmpty(os.Getenv("MGREMOTE_USER"), os.Getenv("SUDO_USER"))
+		name := firstNonEmpty(os.Getenv("RDCTL_USER"), os.Getenv("MGREMOTE_USER"), os.Getenv("SUDO_USER"))
 		if name != "" && name != "root" {
 			if cu, err := user.Lookup(name); err == nil {
 				u.uid, _ = strconv.Atoi(cu.Uid)
@@ -69,7 +72,7 @@ func plistPath() string {
 }
 
 func logPath() string {
-	return filepath.Join(targetUser().home, "Library", "Logs", "mgremote-rustdesk.log")
+	return filepath.Join(targetUser().home, "Library", "Logs", "rdctl-rustdesk.log")
 }
 
 func agentDomain() string { return fmt.Sprintf("gui/%d", targetUser().uid) }
@@ -194,12 +197,8 @@ func installAgent(bin string) error {
 	if _, err := os.Stat(bin); err != nil {
 		return fmt.Errorf("no existe %s", bin)
 	}
-	// Agente antiguo con el mismo nombre (de la versión con Flutter).
-	if _, err := os.Stat(legacyPlist); err == nil {
-		_, _ = run(10*time.Second, "launchctl", "bootout", agentTarget())
-		if err := os.Remove(legacyPlist); err != nil {
-			return fmt.Errorf("hay un agente antiguo: ejecuta  sudo rm %s", legacyPlist)
-		}
+	if err := migrateOld(); err != nil {
+		return err
 	}
 	pp, lp := plistPath(), logPath()
 	for _, d := range []string{filepath.Dir(pp), filepath.Dir(lp)} {
@@ -232,6 +231,25 @@ func installAgent(bin string) error {
 	killServers(bin)
 	if out, err := run(10*time.Second, "launchctl", "bootstrap", agentDomain(), pp); err != nil {
 		return fmt.Errorf("launchctl bootstrap: %s (¿hay una sesión gráfica iniciada?)", firstNonEmpty(lastLine(out), err.Error()))
+	}
+	return nil
+}
+
+// migrateOld descarga y borra lo que dejó el proyecto con su nombre anterior (mgremote):
+// el agente de usuario, el agente de root de la versión con Flutter y el registro viejo.
+func migrateOld() error {
+	home := targetUser().home
+	_, _ = run(10*time.Second, "launchctl", "bootout", agentDomain()+"/"+oldLabel)
+	for _, p := range []string{
+		filepath.Join(home, "Library", "LaunchAgents", oldLabel+".plist"),
+		filepath.Join(home, "Library", "Logs", oldName+"-rustdesk.log"),
+	} {
+		_ = os.Remove(p)
+	}
+	if _, err := os.Stat(legacyPlist); err == nil {
+		if err := os.Remove(legacyPlist); err != nil {
+			return fmt.Errorf("hay un agente antiguo: ejecuta  sudo rm %s", legacyPlist)
+		}
 	}
 	return nil
 }

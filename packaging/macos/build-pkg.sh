@@ -1,15 +1,15 @@
 #!/bin/bash
-# Monta mgremote-<versión>-macos-intel.pkg con RustDesk.app + mgremote.
+# Monta rdctl-<versión>-macos-intel.pkg con RustDesk.app + rdctl.
 # Se ejecuta en macOS (pkgbuild). Entradas por variables de entorno:
 #   APP_PATH       ruta de RustDesk.app ya compilada
-#   MGREMOTE_BIN   binario de mgremote (universal o x86_64)
+#   RDCTL_BIN   binario de rdctl (universal o x86_64)
 #   RUSTDESK_SHA   commit de rustdesk/rustdesk usado (va a SOURCE.txt)
 #   SCITER_LICENSE contrato de licencia de Sciter (license.htm del SDK)
 #   OUT            carpeta de salida (por defecto ./dist)
 set -euo pipefail
 
 VERSION="${1:?uso: build-pkg.sh VERSION}"
-: "${APP_PATH:?falta APP_PATH}" "${MGREMOTE_BIN:?falta MGREMOTE_BIN}" "${RUSTDESK_SHA:?falta RUSTDESK_SHA}" "${SCITER_LICENSE:?falta SCITER_LICENSE}"
+: "${APP_PATH:?falta APP_PATH}" "${RDCTL_BIN:?falta RDCTL_BIN}" "${RUSTDESK_SHA:?falta RUSTDESK_SHA}" "${SCITER_LICENSE:?falta SCITER_LICENSE}"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -18,13 +18,13 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 PAYLOAD="$WORK/payload"
 
-mkdir -p "$PAYLOAD/Applications" "$PAYLOAD/usr/local/bin" "$PAYLOAD/usr/local/share/mgremote" "$OUT"
+mkdir -p "$PAYLOAD/Applications" "$PAYLOAD/usr/local/bin" "$PAYLOAD/usr/local/share/rdctl" "$OUT"
 ditto "$APP_PATH" "$PAYLOAD/Applications/RustDesk.app"
-install -m 755 "$MGREMOTE_BIN" "$PAYLOAD/usr/local/bin/mgremote"
-cp "$ROOT/LICENSE" "$PAYLOAD/usr/local/share/mgremote/LICENSE"
-cp "$SCITER_LICENSE" "$PAYLOAD/usr/local/share/mgremote/SCITER-LICENSE.htm"
+install -m 755 "$RDCTL_BIN" "$PAYLOAD/usr/local/bin/rdctl"
+cp "$ROOT/LICENSE" "$PAYLOAD/usr/local/share/rdctl/LICENSE"
+cp "$SCITER_LICENSE" "$PAYLOAD/usr/local/share/rdctl/SCITER-LICENSE.htm"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@RUSTDESK_SHA@/$RUSTDESK_SHA/g" \
-	"$HERE/SOURCE.txt.in" > "$PAYLOAD/usr/local/share/mgremote/SOURCE.txt"
+	"$HERE/SOURCE.txt.in" > "$PAYLOAD/usr/local/share/rdctl/SOURCE.txt"
 
 # Los scripts deben ser ejecutables (git en Windows no conserva el bit).
 cp -R "$HERE/scripts" "$WORK/scripts"
@@ -51,10 +51,10 @@ PY
 PKG_VERSION="$VERSION"
 case "$PKG_VERSION" in *[!0-9.]*|"") PKG_VERSION="0.0.0" ;; esac
 
-PKG="$OUT/mgremote-$VERSION-macos-intel.pkg"
+PKG="$OUT/rdctl-$VERSION-macos-intel.pkg"
 pkgbuild --root "$PAYLOAD" \
 	--component-plist "$WORK/components.plist" \
-	--identifier io.github.mgoreiro.mgremote \
+	--identifier io.github.mgoreiro.rdctl \
 	--version "$PKG_VERSION" \
 	--install-location / \
 	--scripts "$WORK/scripts" \

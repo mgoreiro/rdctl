@@ -1,10 +1,10 @@
 #!/bin/sh
-# Instala la última versión de mgremote (RustDesk sin Flutter + utilidad) en macOS.
-#   curl -fsSL https://raw.githubusercontent.com/mgoreiro/mgremote/main/packaging/macos/install.sh | sh
+# Instala la última versión de rdctl (RustDesk sin Flutter + utilidad) en macOS.
+#   curl -fsSL https://raw.githubusercontent.com/mgoreiro/rdctl/main/packaging/macos/install.sh | sh
 # Descarga el .pkg de la última release, comprueba su SHA-256 y lo instala (pide sudo).
 set -eu
 
-REPO="${MGREMOTE_REPO:-mgoreiro/mgremote}"
+REPO="${RDCTL_REPO:-mgoreiro/rdctl}"
 
 [ "$(uname -s)" = "Darwin" ] || { echo "Solo para macOS." >&2; exit 1; }
 
@@ -36,7 +36,7 @@ cat <<'EOF'
 
 Instalado. Siguiente paso, una sola vez:
 
-  sudo mgremote setup --server TU_SERVIDOR --key TU_CLAVE_PUBLICA
+  sudo rdctl setup --server TU_SERVIDOR --key TU_CLAVE_PUBLICA
 
-(o simplemente «sudo mgremote» para la interfaz de texto).
+(o simplemente «sudo rdctl» para la interfaz de texto).
 EOF

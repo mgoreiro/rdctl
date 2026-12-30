@@ -147,7 +147,7 @@ func (a *App) drawAbout(c *canvas) {
 	}
 	notice := wrap(sciterNotice, w-6)
 	h := len(body) + len(info) + len(notice) + 9
-	r := a.dialogBox(c, w, h, "mgremote v"+version)
+	r := a.dialogBox(c, w, h, "rdctl v"+version)
 	y := r.y + 2
 	for _, l := range body {
 		c.str(r.x+3, y, l, stDlg)

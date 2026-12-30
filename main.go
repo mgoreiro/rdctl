@@ -19,16 +19,16 @@ func main() {
 		os.Exit(runCLI(os.Args[1:]))
 	}
 	bin := flag.String("bin", firstNonEmpty(os.Getenv("RUSTDESK_BIN"), defaultBinPath()), "ruta del ejecutable de RustDesk")
-	themeName := flag.String("theme", os.Getenv("MGREMOTE_THEME"), "tema de colores (por defecto auto): auto, turbo, xterm256, ansi, ambar, verde, oscuro")
+	themeName := flag.String("theme", firstNonEmpty(os.Getenv("RDCTL_THEME"), os.Getenv("MGREMOTE_THEME")), "tema de colores (por defecto auto): auto, turbo, xterm256, ansi, ambar, verde, oscuro")
 	listThemes := flag.Bool("list-themes", false, "lista los temas y sale")
 	showVer := flag.Bool("version", false, "muestra la versión")
 	flag.Usage = func() {
-		fmt.Fprintf(flag.CommandLine.Output(), "Uso: mgremote [opciones]\n\n")
+		fmt.Fprintf(flag.CommandLine.Output(), "Uso: rdctl [opciones]\n\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
 	if *showVer {
-		fmt.Println("mgremote", version, runtime.GOOS+"/"+runtime.GOARCH)
+		fmt.Println("rdctl", version, runtime.GOOS+"/"+runtime.GOARCH)
 		return
 	}
 	if *listThemes {
@@ -50,7 +50,7 @@ func main() {
 		os.Exit(1)
 	}
 	s.EnableMouse()
-	s.SetTitle("mgremote")
+	s.SetTitle("rdctl")
 	guard(s, func() {
 		newApp(s, *bin, *themeName).run()
 	})
@@ -66,10 +66,10 @@ func guard(s tcell.Screen, f func()) {
 			return
 		}
 		s.Fini()
-		msg := fmt.Sprintf("mgremote %s (%s/%s): error interno: %v\n\n%s", version, runtime.GOOS, runtime.GOARCH, r, debug.Stack())
+		msg := fmt.Sprintf("rdctl %s (%s/%s): error interno: %v\n\n%s", version, runtime.GOOS, runtime.GOARCH, r, debug.Stack())
 		fmt.Fprintln(os.Stderr, msg)
 		if d, err := os.UserCacheDir(); err == nil {
-			p := filepath.Join(d, "mgremote", "crash.log")
+			p := filepath.Join(d, "rdctl", "crash.log")
 			if os.MkdirAll(filepath.Dir(p), 0o700) == nil && os.WriteFile(p, []byte(msg), 0o600) == nil {
 				fmt.Fprintln(os.Stderr, "Traza guardada en", p)
 			}

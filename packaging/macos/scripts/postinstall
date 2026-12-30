@@ -1,12 +1,22 @@
 #!/bin/sh
 # Después de copiar los ficheros. No arranca ni expone nada: solo deja todo listo y,
-# si el usuario ya tenía instalado el arranque automático, lo vuelve a cargar.
+# si el usuario ya tenía instalado el arranque automático (de rdctl o de su nombre anterior,
+# mgremote), lo vuelve a cargar con el nombre nuevo.
 APP=/Applications/RustDesk.app
 xattr -cr "$APP" >/dev/null 2>&1 || true
-chmod 755 /usr/local/bin/mgremote
+chmod 755 /usr/local/bin/rdctl
 
 user=$(stat -f %Su /dev/console 2>/dev/null || echo root)
-if [ "$user" != "root" ] && [ -f "/Users/$user/Library/LaunchAgents/com.mgremote.rustdesk.plist" ]; then
-	MGREMOTE_USER="$user" /usr/local/bin/mgremote install-agent >/dev/null 2>&1 || true
+if [ "$user" != "root" ]; then
+	for label in com.rdctl.rustdesk com.mgremote.rustdesk; do
+		if [ -f "/Users/$user/Library/LaunchAgents/$label.plist" ]; then
+			RDCTL_USER="$user" /usr/local/bin/rdctl install-agent >/dev/null 2>&1 || true
+			break
+		fi
+	done
 fi
+
+# Restos del nombre anterior.
+rm -f /usr/local/bin/mgremote
+rm -rf /usr/local/share/mgremote
 exit 0

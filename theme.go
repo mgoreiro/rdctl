@@ -60,7 +60,7 @@ var themes = []theme{
 		rgb(125, 207, 255), rgb(247, 118, 142), rgb(224, 175, 104), rgb(220, 223, 228)}},
 }
 
-// defaultTheme se usa si no hay --theme, MGREMOTE_THEME ni tema guardado.
+// defaultTheme se usa si no hay --theme, RDCTL_THEME ni tema guardado.
 const defaultTheme = "auto"
 
 func (p *palette) slot(name string) *tcell.Color {
@@ -178,7 +178,10 @@ type userCfg struct {
 }
 
 // cfgPath devuelve la configuración del usuario real (con sudo, no la de root).
-func cfgPath() string {
+func cfgPath() string { return cfgPathFor("rdctl") }
+
+// cfgPathFor permite también localizar la configuración del nombre anterior (mgremote).
+func cfgPathFor(app string) string {
 	home := targetUser().home
 	if home == "" {
 		return ""
@@ -187,14 +190,18 @@ func cfgPath() string {
 	if runtime.GOOS == "darwin" {
 		dir = filepath.Join(home, "Library", "Application Support")
 	}
-	return filepath.Join(dir, "mgremote", "config.json")
+	return filepath.Join(dir, app, "config.json")
 }
 
 func loadUserCfg() userCfg {
 	var u userCfg
-	if p := cfgPath(); p != "" {
-		if b, err := os.ReadFile(p); err == nil {
-			_ = json.Unmarshal(b, &u)
+	// Si aún no hay configuración nueva, se hereda la de mgremote (el tema elegido).
+	for _, p := range []string{cfgPath(), cfgPathFor(oldName)} {
+		if p == "" {
+			continue
+		}
+		if b, err := os.ReadFile(p); err == nil && json.Unmarshal(b, &u) == nil {
+			break
 		}
 	}
 	return u

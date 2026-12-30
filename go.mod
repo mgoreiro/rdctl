@@ -1,4 +1,4 @@
-module mgremote
+module rdctl
 
 go 1.27.5
 

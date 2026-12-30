@@ -1,4 +1,4 @@
-mgremote @VERSION@ — código fuente y licencias
+rdctl @VERSION@ — código fuente y licencias
 ==============================================
 
 Este paquete contiene:
@@ -9,18 +9,18 @@ Este paquete contiene:
    Código fuente exacto:
      https://github.com/rustdesk/rustdesk/tree/@RUSTDESK_SHA@
    Receta de compilación (flags, versión de Rust, dependencias):
-     https://github.com/mgoreiro/mgremote/blob/v@VERSION@/.github/workflows/release.yml
+     https://github.com/mgoreiro/rdctl/blob/v@VERSION@/.github/workflows/release.yml
 
-2. mgremote (/usr/local/bin/mgremote): utilidad de línea de comandos e interfaz de texto
+2. rdctl (/usr/local/bin/rdctl): utilidad de línea de comandos e interfaz de texto
    para gestionar RustDesk en modo servidor.
-   Licencia: GNU AGPL v3 (texto en /usr/local/share/mgremote/LICENSE).
+   Licencia: GNU AGPL v3 (texto en /usr/local/share/rdctl/LICENSE).
    Código fuente:
-     https://github.com/mgoreiro/mgremote/tree/v@VERSION@
+     https://github.com/mgoreiro/rdctl/tree/v@VERSION@
 
 3. Sciter (libsciter.dylib, dentro de RustDesk.app/Contents/MacOS): motor de interfaz de
    Terra Informatica Software. NO es software libre ni está bajo la AGPL: se distribuye en
    binario, sin modificar, con las condiciones de su propio contrato de licencia (copia en
-   /usr/local/share/mgremote/SCITER-LICENSE.htm).
+   /usr/local/share/rdctl/SCITER-LICENSE.htm).
    Versión: https://github.com/c-smile/sciter-sdk/tree/9f1724a45f5a53c4d513b02ed01cdbdab08fa0e5
    Atribución exigida por ese contrato:
      This Application (or Component) uses Sciter Engine (http://sciter.com/),

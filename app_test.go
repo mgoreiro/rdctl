@@ -80,7 +80,7 @@ func TestMenusAndDialogs(t *testing.T) {
 	a.openDlg(dlgAbout)
 	out = frame(a)
 	t.Log("\n" + out)
-	if !strings.Contains(out, "mgremote v"+version) {
+	if !strings.Contains(out, "rdctl v"+version) {
 		t.Error("el diálogo Acerca de no se dibuja")
 	}
 }

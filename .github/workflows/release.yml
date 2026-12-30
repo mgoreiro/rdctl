@@ -1,7 +1,7 @@
 name: Release (macOS Intel)
 
 # Compila RustDesk SIN MODIFICAR (interfaz Sciter, sin Flutter ni Metal) para macOS Intel,
-# compila mgremote, y los empaqueta juntos en un .pkg.
+# compila rdctl, y los empaqueta juntos en un .pkg.
 #   - Con una etiqueta v*  → publica una release de GitHub.
 #   - A mano (Run workflow) → solo deja los artefactos para probar.
 
@@ -181,8 +181,8 @@ jobs:
           path: ${{ runner.temp }}/RustDesk.app.zip
           if-no-files-found: error
 
-  mgremote:
-    name: mgremote (pruebas y binarios)
+  rdctl:
+    name: rdctl (pruebas y binarios)
     needs: meta
     runs-on: ubuntu-latest
     steps:
@@ -204,17 +204,17 @@ jobs:
           for arch in amd64 arm64; do
             GOOS=darwin GOARCH=$arch go build -trimpath \
               -ldflags "-s -w -X main.version=${{ needs.meta.outputs.version }}" \
-              -o "dist/mgremote-darwin-$arch" .
+              -o "dist/rdctl-darwin-$arch" .
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: mgremote-bin
-          path: dist/mgremote-darwin-*
+          name: rdctl-bin
+          path: dist/rdctl-darwin-*
           if-no-files-found: error
 
   package:
     name: Paquete .pkg
-    needs: [meta, rustdesk, mgremote]
+    needs: [meta, rustdesk, rdctl]
     # Intel, como el job de RustDesk: los runners ARM de macOS van con colas largas o no se asignan.
     runs-on: macos-15-intel
     steps:
@@ -227,8 +227,8 @@ jobs:
           path: in/rustdesk
       - uses: actions/download-artifact@v4
         with:
-          name: mgremote-bin
-          path: in/mgremote
+          name: rdctl-bin
+          path: in/rdctl
       - name: Montar el paquete
         env:
           VERSION: ${{ needs.meta.outputs.version }}
@@ -238,10 +238,10 @@ jobs:
             "https://raw.githubusercontent.com/c-smile/sciter-sdk/$SCITER_SDK_REF/license.htm"
           test "$(git hash-object in/SCITER-LICENSE.htm)" = "$SCITER_LICENSE_GIT_SHA"
           ditto -x -k in/rustdesk/RustDesk.app.zip in/app
-          lipo -create -output "dist/mgremote-$VERSION-macos-universal" \
-            in/mgremote/mgremote-darwin-amd64 in/mgremote/mgremote-darwin-arm64
+          lipo -create -output "dist/rdctl-$VERSION-macos-universal" \
+            in/rdctl/rdctl-darwin-amd64 in/rdctl/rdctl-darwin-arm64
           APP_PATH="$PWD/in/app/RustDesk.app" \
-          MGREMOTE_BIN="$PWD/dist/mgremote-$VERSION-macos-universal" \
+          RDCTL_BIN="$PWD/dist/rdctl-$VERSION-macos-universal" \
           RUSTDESK_SHA="$RUSTDESK_REF" \
           SCITER_LICENSE="$PWD/in/SCITER-LICENSE.htm" \
           OUT="$PWD/dist" \
@@ -275,21 +275,21 @@ jobs:
 
           \`\`\`sh
           curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/packaging/macos/install.sh | sh
-          sudo mgremote setup --server TU_SERVIDOR --key TU_CLAVE_PUBLICA
+          sudo rdctl setup --server TU_SERVIDOR --key TU_CLAVE_PUBLICA
           \`\`\`
 
-          O descarga \`mgremote-${VERSION}-macos-intel.pkg\`, comprueba su \`.sha256\` e instálalo
+          O descarga \`rdctl-${VERSION}-macos-intel.pkg\`, comprueba su \`.sha256\` e instálalo
           (el paquete no está firmado: si lo bajas con el navegador, ábrelo con clic derecho → Abrir).
 
           ## Contenido
           - RustDesk **sin modificar**, interfaz Sciter (sin Flutter ni Metal), commit
             [\`${RUSTDESK_REF::10}\`](https://github.com/rustdesk/rustdesk/tree/${RUSTDESK_REF}).
-          - \`mgremote\`: interfaz de texto y comandos para gestionar el servicio.
-          - \`mgremote-${VERSION}-macos-universal\`: solo la utilidad (Intel + Apple Silicon).
+          - \`rdctl\`: interfaz de texto y comandos para gestionar el servicio.
+          - \`rdctl-${VERSION}-macos-universal\`: solo la utilidad (Intel + Apple Silicon).
 
           Licencia AGPL-3.0. Sciter (\`libsciter.dylib\`) conserva su propia licencia.
           EOF
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "mgremote $VERSION" \
+            --title "rdctl $VERSION" \
             --notes-file notes.md

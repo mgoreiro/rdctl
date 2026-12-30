@@ -14,7 +14,7 @@ import (
 )
 
 // version se sobrescribe al compilar: -ldflags "-X main.version=1.2.3".
-var version = "0.2.0"
+var version = "0.3.0"
 
 type winID int
 
@@ -270,7 +270,7 @@ func (a *App) needRoot() bool {
 	}
 	a.msgBox("Se necesita root",
 		"La CLI de RustDesk exige privilegios de administrador para cambiar el servidor o la contraseña.\n\n"+
-			"Salga y ejecute:  sudo mgremote\n\nTambién puede hacerlo desde la ventana de RustDesk.", true)
+			"Salga y ejecute:  sudo rdctl\n\nTambién puede hacerlo desde la ventana de RustDesk.", true)
 	return false
 }
 
@@ -598,7 +598,7 @@ func (a *App) drawMenuBar(c *canvas) {
 		}
 		x += w
 	}
-	title := "mgremote"
+	title := "rdctl"
 	c.str(a.W-9, 0, time.Now().Format("15:04:05"), stMenu)
 	c.str(a.W-12-len([]rune(title)), 0, title, stMenu)
 }

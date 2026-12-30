@@ -16,7 +16,7 @@ import (
 	"golang.org/x/term"
 )
 
-const cliUsage = `Uso: mgremote [comando] [opciones]
+const cliUsage = `Uso: rdctl [comando] [opciones]
 
 Sin comando abre la interfaz de texto. Comandos:
 
@@ -38,7 +38,7 @@ Opciones:
   --no-password        en «setup», no tocar la contraseña
 
 Ejemplo:
-  sudo mgremote setup --server mi.dominio.com --key AbC...=
+  sudo rdctl setup --server mi.dominio.com --key AbC...=
 `
 
 // isCommand dice si el primer argumento es un subcomando y no una opción.
@@ -118,14 +118,14 @@ func runCLI(args []string) int {
 		return 0
 	}
 	if cmd == "version" {
-		fmt.Println("mgremote", version)
+		fmt.Println("rdctl", version)
 		return 0
 	}
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
 	fail := func(err error) int {
-		fmt.Fprintln(os.Stderr, "mgremote:", err)
+		fmt.Fprintln(os.Stderr, "rdctl:", err)
 		return 1
 	}
 	switch cmd {
@@ -168,7 +168,7 @@ func runCLI(args []string) int {
 			return fail(errors.New("indique --server, --relay o --key"))
 		}
 		if !isRunning(*bin) {
-			return fail(errors.New("el servicio no está en marcha: ejecute «mgremote start»"))
+			return fail(errors.New("el servicio no está en marcha: ejecute «rdctl start»"))
 		}
 		if err := setConfig(*bin, *server, *relay, *key); err != nil {
 			return fail(err)
@@ -179,13 +179,13 @@ func runCLI(args []string) int {
 			return fail(err)
 		}
 		if !isRunning(*bin) {
-			return fail(errors.New("el servicio no está en marcha: ejecute «mgremote start»"))
+			return fail(errors.New("el servicio no está en marcha: ejecute «rdctl start»"))
 		}
 		return applyPassword(*bin, *pwStdin)
 	case "setup":
 		return setup(*bin, *server, *relay, *key, *pwStdin, *noPw)
 	default:
-		fmt.Fprintf(os.Stderr, "mgremote: comando desconocido %q\n\n%s", cmd, cliUsage)
+		fmt.Fprintf(os.Stderr, "rdctl: comando desconocido %q\n\n%s", cmd, cliUsage)
 		return 2
 	}
 	return 0
@@ -200,7 +200,7 @@ func applyPassword(bin string, fromStdin bool) int {
 		err = setPassword(bin, pw)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "mgremote:", err)
+		fmt.Fprintln(os.Stderr, "rdctl:", err)
 		return 1
 	}
 	fmt.Println("contraseña actualizada")
@@ -220,17 +220,17 @@ func installAgentCLI(bin string) int {
 		fmt.Printf("arranque automático instalado; se cargará en el próximo inicio de sesión (%v)\n", err)
 		return 0
 	}
-	fmt.Fprintln(os.Stderr, "mgremote:", err)
+	fmt.Fprintln(os.Stderr, "rdctl:", err)
 	return 1
 }
 
 func setup(bin, server, relay, key string, pwStdin, noPw bool) int {
 	if err := needRootCLI(); err != nil {
-		fmt.Fprintln(os.Stderr, "mgremote:", err)
+		fmt.Fprintln(os.Stderr, "rdctl:", err)
 		return 1
 	}
 	if _, err := os.Stat(bin); err != nil {
-		fmt.Fprintln(os.Stderr, "mgremote: no existe", bin)
+		fmt.Fprintln(os.Stderr, "rdctl: no existe", bin)
 		return 1
 	}
 	fmt.Println("• Instalando el arranque automático…")
@@ -239,15 +239,15 @@ func setup(bin, server, relay, key string, pwStdin, noPw bool) int {
 	}
 	fmt.Println("• Esperando a que arranque el servicio…")
 	if !waitRunning(bin, 25*time.Second) {
-		fmt.Fprintln(os.Stderr, "mgremote: el servicio no arrancó. ¿Hay una sesión gráfica iniciada? "+
-			"Compruebe «mgremote status» y el registro", logPath())
+		fmt.Fprintln(os.Stderr, "rdctl: el servicio no arrancó. ¿Hay una sesión gráfica iniciada? "+
+			"Compruebe «rdctl status» y el registro", logPath())
 		return 1
 	}
 	time.Sleep(2 * time.Second) // el IPC tarda un instante en estar disponible
 	if server != "" || relay != "" || key != "" {
 		fmt.Println("• Configurando el servidor…")
 		if err := setConfig(bin, server, relay, key); err != nil {
-			fmt.Fprintln(os.Stderr, "mgremote:", err)
+			fmt.Fprintln(os.Stderr, "rdctl:", err)
 			return 1
 		}
 	}
@@ -259,6 +259,6 @@ func setup(bin, server, relay, key string, pwStdin, noPw bool) int {
 	}
 	fmt.Println("\nListo. Conceda a RustDesk los permisos de Accesibilidad, Monitorización de entrada")
 	fmt.Println("y Grabación de pantalla en Ajustes del Sistema → Privacidad y seguridad.")
-	fmt.Println("Ejecute «mgremote status» o «sudo mgremote» para ver el estado.")
+	fmt.Println("Ejecute «rdctl status» o «sudo rdctl» para ver el estado.")
 	return 0
 }

@@ -2,6 +2,7 @@
 # Antes de copiar los ficheros: para el servicio para poder sustituir RustDesk.app.
 uid=$(stat -f %u /dev/console 2>/dev/null || echo 0)
 if [ "$uid" != "0" ]; then
+	launchctl bootout "gui/$uid/com.rdctl.rustdesk" >/dev/null 2>&1 || true
 	launchctl bootout "gui/$uid/com.mgremote.rustdesk" >/dev/null 2>&1 || true
 fi
 pkill -f "/Applications/RustDesk.app/Contents/MacOS/" >/dev/null 2>&1 || true

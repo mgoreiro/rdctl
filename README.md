@@ -84,7 +84,13 @@ para probarlo; al subir una etiqueta `v*` publica la release.
 - **mgremote**: [GNU AGPL v3](LICENSE), la misma licencia que RustDesk.
 - **RustDesk**: GNU AGPL v3. Se distribuye **sin modificar**; el código fuente exacto es el commit
   de `rustdesk/rustdesk` indicado en cada release y en `/usr/local/share/mgremote/SOURCE.txt`.
-- **Sciter** (`libsciter.dylib`): motor de interfaz de Terra Informatica, **no libre**; conserva su
-  propia licencia. RustDesk lo distribuye igual en sus builds con Sciter.
+- **Sciter** (`libsciter.dylib`): motor de interfaz de Terra Informatica, **no libre** ni AGPL. Se
+  incluye sin modificar, fijado por commit y hash, junto con una copia de su
+  [contrato de licencia](https://github.com/c-smile/sciter-sdk/blob/9f1724a45f5a53c4d513b02ed01cdbdab08fa0e5/license.htm).
+  Ese contrato permite usarlo para crear aplicaciones comerciales o no comerciales y exige la
+  atribución siguiente, que figura también en la ventana «Acerca de» de `mgremote`:
+
+  > This Application (or Component) uses Sciter Engine (http://sciter.com/), copyright Terra
+  > Informatica Software, Inc.
 
 Este proyecto no está afiliado a RustDesk ni respaldado por sus titulares.

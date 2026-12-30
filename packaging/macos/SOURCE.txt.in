@@ -19,8 +19,12 @@ Este paquete contiene:
 
 3. Sciter (libsciter.dylib, dentro de RustDesk.app/Contents/MacOS): motor de interfaz de
    Terra Informatica Software. NO es software libre ni está bajo la AGPL: se distribuye en
-   binario con las condiciones de su propia licencia.
-   https://sciter.com/ · https://github.com/c-smile/sciter-sdk
+   binario, sin modificar, con las condiciones de su propio contrato de licencia (copia en
+   /usr/local/share/mgremote/SCITER-LICENSE.htm).
+   Versión: https://github.com/c-smile/sciter-sdk/tree/9f1724a45f5a53c4d513b02ed01cdbdab08fa0e5
+   Atribución exigida por ese contrato:
+     This Application (or Component) uses Sciter Engine (http://sciter.com/),
+     copyright Terra Informatica Software, Inc.
 
 RustDesk es una marca de sus titulares; este paquete no está afiliado a ellos ni respaldado
 por ellos.

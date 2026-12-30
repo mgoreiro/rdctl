@@ -34,6 +34,10 @@ var keyLines = []string{
 	"En Mac, las teclas F pueden necesitar Fn.",
 }
 
+// sciterNotice es la atribución que exige el contrato de licencia de Sciter.
+const sciterNotice = "This Application (or Component) uses Sciter Engine (http://sciter.com/), " +
+	"copyright Terra Informatica Software, Inc."
+
 const (
 	dlgAbout = iota
 	dlgKeys
@@ -141,7 +145,8 @@ func (a *App) drawAbout(c *canvas) {
 		"Config       " + trunc(cfgPath(), w-6-13),
 		"Tema         " + a.theme,
 	}
-	h := len(body) + len(info) + 8
+	notice := wrap(sciterNotice, w-6)
+	h := len(body) + len(info) + len(notice) + 9
 	r := a.dialogBox(c, w, h, "mgremote v"+version)
 	y := r.y + 2
 	for _, l := range body {
@@ -152,6 +157,11 @@ func (a *App) drawAbout(c *canvas) {
 	for _, l := range info {
 		c.str(r.x+3, y, l[:13], sty(cBlue, cLGray).Bold(true))
 		c.strMax(r.x+3+13, y, w-6-13, l[13:], stDlg, false)
+		y++
+	}
+	y++
+	for _, l := range notice {
+		c.str(r.x+3, y, l, sty(cDGray, cLGray))
 		y++
 	}
 	y++

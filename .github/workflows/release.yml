@@ -19,7 +19,10 @@ env:
   RUSTDESK_REF: ${{ inputs.rustdesk_ref || '3d0d3fe01808a65e66735f472365967d047827c7' }}
   # El mismo commit de vcpkg que usa el CI de RustDesk.
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
-  SCITER_DYLIB_URL: "https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.osx/libsciter.dylib"
+  # Sciter se descarga de un commit fijo de c-smile/sciter-sdk y se verifica su hash (blob de git).
+  SCITER_SDK_REF: "9f1724a45f5a53c4d513b02ed01cdbdab08fa0e5"
+  SCITER_DYLIB_GIT_SHA: "1f1423afaa620cfa3f0d604aa7f1d8c940b8f414"
+  SCITER_LICENSE_GIT_SHA: "56a378af153f5814eb91cd1a4076cd81a44e04e3"
   # 1.76 es la mínima que compila la dependencia rdev; RustDesk fija 1.75 para Sciter
   # (a partir de 1.78 cambia el ABI de i128).
   RUST_VERSION: "1.76"
@@ -103,7 +106,9 @@ jobs:
       - name: Descargar Sciter (libsciter.dylib)
         working-directory: rustdesk
         run: |
-          curl -fsSL -o libsciter.dylib "$SCITER_DYLIB_URL"
+          curl -fsSL -o libsciter.dylib \
+            "https://raw.githubusercontent.com/c-smile/sciter-sdk/$SCITER_SDK_REF/bin.osx/libsciter.dylib"
+          test "$(git hash-object libsciter.dylib)" = "$SCITER_DYLIB_GIT_SHA"
           file libsciter.dylib
           lipo -archs libsciter.dylib
 
@@ -228,12 +233,16 @@ jobs:
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
           mkdir -p in/app dist
+          curl -fsSL -o in/SCITER-LICENSE.htm \
+            "https://raw.githubusercontent.com/c-smile/sciter-sdk/$SCITER_SDK_REF/license.htm"
+          test "$(git hash-object in/SCITER-LICENSE.htm)" = "$SCITER_LICENSE_GIT_SHA"
           ditto -x -k in/rustdesk/RustDesk.app.zip in/app
           lipo -create -output "dist/mgremote-$VERSION-macos-universal" \
             in/mgremote/mgremote-darwin-amd64 in/mgremote/mgremote-darwin-arm64
           APP_PATH="$PWD/in/app/RustDesk.app" \
           MGREMOTE_BIN="$PWD/dist/mgremote-$VERSION-macos-universal" \
           RUSTDESK_SHA="$RUSTDESK_REF" \
+          SCITER_LICENSE="$PWD/in/SCITER-LICENSE.htm" \
           OUT="$PWD/dist" \
             bash packaging/macos/build-pkg.sh "$VERSION"
           ls -la dist

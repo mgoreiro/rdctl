@@ -209,3 +209,16 @@ func TestCLI(t *testing.T) {
 		t.Error("sin root, configure y setup deben fallar con 1")
 	}
 }
+
+// El contrato de Sciter exige la atribución en la ventana «Acerca de».
+func TestAboutHasSciterNotice(t *testing.T) {
+	a := newTestApp(t, 100, 30)
+	a.openDlg(dlgAbout)
+	out := frame(a)
+	t.Log("\n" + out)
+	for _, want := range []string{"uses Sciter Engine", "(http://sciter.com/)", "Informatica", "Inc."} {
+		if !strings.Contains(out, want) {
+			t.Errorf("falta %q en «Acerca de»", want)
+		}
+	}
+}

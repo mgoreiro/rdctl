@@ -215,7 +215,8 @@ jobs:
   package:
     name: Paquete .pkg
     needs: [meta, rustdesk, mgremote]
-    runs-on: macos-latest
+    # Intel, como el job de RustDesk: los runners ARM de macOS van con colas largas o no se asignan.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:

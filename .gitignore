@@ -1,0 +1,6 @@
+dist/
+*.exe
+/mgremote
+/mgremote-*
+*.test
+.DS_Store

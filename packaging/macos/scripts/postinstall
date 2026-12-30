@@ -1,0 +1,12 @@
+#!/bin/sh
+# Después de copiar los ficheros. No arranca ni expone nada: solo deja todo listo y,
+# si el usuario ya tenía instalado el arranque automático, lo vuelve a cargar.
+APP=/Applications/RustDesk.app
+xattr -cr "$APP" >/dev/null 2>&1 || true
+chmod 755 /usr/local/bin/mgremote
+
+user=$(stat -f %Su /dev/console 2>/dev/null || echo root)
+if [ "$user" != "root" ] && [ -f "/Users/$user/Library/LaunchAgents/com.mgremote.rustdesk.plist" ]; then
+	MGREMOTE_USER="$user" /usr/local/bin/mgremote install-agent >/dev/null 2>&1 || true
+fi
+exit 0

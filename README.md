@@ -1,0 +1,90 @@
+# mgremote
+
+RustDesk en modo servidor para **macOS Intel antiguos** (sin Metal), con una utilidad para
+instalarlo y gestionarlo. Todo en un solo paquete.
+
+El cliente oficial de RustDesk usa Flutter, que necesita Metal. En equipos como un Mac mini de 2009
+con macOS actualizado mediante OpenCore Legacy Patcher, la ventana no llega a crearse
+(`Unable to create FlutterView; no MTLDevice`). Este proyecto empaqueta **RustDesk sin modificar,
+compilado con su interfaz Sciter** (que dibuja por software), más `mgremote`, una utilidad de
+línea de comandos e interfaz de texto para el servicio.
+
+- Compatible con tus servidores `hbbs`/`hbbr` y con los demás clientes de RustDesk.
+- Sin Flutter, sin Metal, compilado para CPUs sin AVX (`target-cpu=core2`).
+- No hay que abrir puertos en el equipo: solo ejecutar RustDesk. (Tu servidor `hbbs/hbbr` sí
+  necesita los puertos 21115-21117 accesibles.)
+
+## Instalación
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mgoreiro/mgremote/main/packaging/macos/install.sh | sh
+```
+
+Descarga el `.pkg` de la última [release](../../releases/latest), comprueba su SHA-256 y lo instala
+(pide `sudo`). Instala `/Applications/RustDesk.app` y `/usr/local/bin/mgremote`. **No arranca ni
+expone nada** hasta que lo configures.
+
+¿Prefieres hacerlo a mano? Descarga el `.pkg` y su `.sha256` de la release, compruébalo y ábrelo.
+El paquete no está firmado con un certificado de Apple: si lo bajas con el navegador, ábrelo con
+clic derecho → Abrir (o `xattr -d com.apple.quarantine fichero.pkg`).
+
+## Primera configuración
+
+Una sola vez, con tu usuario con sesión gráfica iniciada:
+
+```sh
+sudo mgremote setup --server mi.dominio.com --key CLAVE_PUBLICA
+```
+
+Instala el arranque automático, espera a que el servicio esté en marcha, aplica tu servidor y pide
+la contraseña permanente (sin mostrarla). La clave pública es el contenido de `id_ed25519.pub` de tu
+`hbbs`. Después, en **Ajustes del Sistema → Privacidad y seguridad**, concede a RustDesk:
+
+- Accesibilidad
+- Monitorización de entrada
+- Grabación de pantalla
+
+Y para que el equipo vuelva solo tras un reinicio, activa el **inicio de sesión automático**
+(Usuarios y grupos). El servicio corre en tu sesión gráfica, no antes.
+
+## Uso
+
+| Comando | Qué hace |
+|---|---|
+| `sudo mgremote` | Interfaz de texto (estilo Turbo Vision, con temas) |
+| `mgremote status` | Estado, ID y arranque automático (sale con 1 si está parado) |
+| `mgremote start`, `stop`, `restart` | Controla el servicio |
+| `mgremote install-agent`, `uninstall-agent` | Arranque automático (LaunchAgent del usuario) |
+| `sudo mgremote configure --server … --relay … --key …` | Cambia el servidor |
+| `sudo mgremote set-password` | Cambia la contraseña permanente |
+
+`sudo` solo es necesario para cambiar servidor o contraseña: la CLI de RustDesk lo exige.
+
+La interfaz de texto tiene temas (`F2`): `turbo`, `xterm256`, `ansi`, `ambar`, `verde`, `oscuro`,
+y `auto` según los colores del terminal. Se guardan en
+`~/Library/Application Support/mgremote/config.json`.
+
+## Desinstalar
+
+```sh
+mgremote uninstall-agent
+sudo rm -rf /Applications/RustDesk.app /usr/local/bin/mgremote /usr/local/share/mgremote
+```
+
+## Compilar
+
+`mgremote` es Go (`go test ./... && go build`). El paquete completo lo genera el workflow
+[`release.yml`](.github/workflows/release.yml) en un runner macOS Intel: descarga
+`rustdesk/rustdesk` en un commit fijo, genera la UI Sciter (`res/inline-sciter.py`), compila con
+`cargo build --features inline` y monta `RustDesk.app` con `libsciter.dylib`. Ejecuta *Run workflow*
+para probarlo; al subir una etiqueta `v*` publica la release.
+
+## Licencias
+
+- **mgremote**: [GNU AGPL v3](LICENSE), la misma licencia que RustDesk.
+- **RustDesk**: GNU AGPL v3. Se distribuye **sin modificar**; el código fuente exacto es el commit
+  de `rustdesk/rustdesk` indicado en cada release y en `/usr/local/share/mgremote/SOURCE.txt`.
+- **Sciter** (`libsciter.dylib`): motor de interfaz de Terra Informatica, **no libre**; conserva su
+  propia licencia. RustDesk lo distribuye igual en sus builds con Sciter.
+
+Este proyecto no está afiliado a RustDesk ni respaldado por sus titulares.

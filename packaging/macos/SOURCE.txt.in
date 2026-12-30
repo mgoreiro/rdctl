@@ -1,0 +1,29 @@
+mgremote @VERSION@ — código fuente y licencias
+==============================================
+
+Este paquete contiene:
+
+1. RustDesk (/Applications/RustDesk.app), SIN MODIFICAR, compilado con la interfaz
+   Sciter (sin Flutter) para macOS Intel.
+   Licencia: GNU AGPL v3.
+   Código fuente exacto:
+     https://github.com/rustdesk/rustdesk/tree/@RUSTDESK_SHA@
+   Receta de compilación (flags, versión de Rust, dependencias):
+     https://github.com/mgoreiro/mgremote/blob/v@VERSION@/.github/workflows/release.yml
+
+2. mgremote (/usr/local/bin/mgremote): utilidad de línea de comandos e interfaz de texto
+   para gestionar RustDesk en modo servidor.
+   Licencia: GNU AGPL v3 (texto en /usr/local/share/mgremote/LICENSE).
+   Código fuente:
+     https://github.com/mgoreiro/mgremote/tree/v@VERSION@
+
+3. Sciter (libsciter.dylib, dentro de RustDesk.app/Contents/MacOS): motor de interfaz de
+   Terra Informatica Software. NO es software libre ni está bajo la AGPL: se distribuye en
+   binario con las condiciones de su propia licencia.
+   https://sciter.com/ · https://github.com/c-smile/sciter-sdk
+
+RustDesk es una marca de sus titulares; este paquete no está afiliado a ellos ni respaldado
+por ellos.
+
+Para obtener una copia del código fuente correspondiente a esta versión, use los enlaces
+anteriores (se conservan mientras existan las etiquetas en GitHub).

@@ -14,7 +14,7 @@ import (
 )
 
 // version se sobrescribe al compilar: -ldflags "-X main.version=1.2.3".
-var version = "0.3.0"
+var version = "0.3.1"
 
 type winID int
 

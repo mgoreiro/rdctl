@@ -11,14 +11,14 @@ REPO="${RDCTL_REPO:-mgoreiro/rdctl}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-echo "• Buscando la última versión de $REPO…"
+echo "• Buscando la última versión de ${REPO}…"
 json=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest")
 pkg_url=$(printf '%s' "$json" | sed -n 's/.*"browser_download_url": *"\([^"]*\.pkg\)".*/\1/p' | head -n 1)
 sum_url=$(printf '%s' "$json" | sed -n 's/.*"browser_download_url": *"\([^"]*\.pkg\.sha256\)".*/\1/p' | head -n 1)
 [ -n "$pkg_url" ] && [ -n "$sum_url" ] || { echo "No se encontró el paquete en la última release." >&2; exit 1; }
 
 name=$(basename "$pkg_url")
-echo "• Descargando $name…"
+echo "• Descargando ${name}…"
 curl -fL --progress-bar -o "$tmp/$name" "$pkg_url"
 curl -fsSL -o "$tmp/$name.sha256" "$sum_url"
 
